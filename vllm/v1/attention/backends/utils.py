@@ -160,10 +160,10 @@ def compute_mm_prefix_query_spans(
 
     Ranges are absolute prompt positions and may extend past the tokens
     scheduled so far under chunked prefill; the portion outside the current
-    chunk is dropped. Degenerate ranges (``start >= end``) are skipped to match
-    the Triton path's ``start < end`` validity check.
+    chunk is dropped. Degenerate ranges (`start >= end`) are skipped to match
+    the Triton path's `start < end` validity check.
 
-    ``seq_lens_cpu`` only needs to be exact for prefill rows, since mm_prefix
+    `seq_lens_cpu` only needs to be exact for prefill rows, since mm_prefix
     ranges cover prompt tokens: an over-estimate on a decode row shifts that
     row's query position further past every range, which still matches nothing.
     """

@@ -327,12 +327,10 @@ class CPUAttentionMetadataBuilder(AttentionMetadataBuilder[CPUAttentionMetadata]
     def _build_mm_prefix(
         self, common_attn_metadata: CommonAttentionMetadata
     ) -> CPUMMPrefixMetadata | None:
-        # Exact lengths: the pieces below replace every request, decodes included.
-        seq_lens_cpu = common_attn_metadata.seq_lens.cpu()
         spans = compute_mm_prefix_query_spans(
             common_attn_metadata.mm_req_doc_ranges,
             common_attn_metadata.query_start_loc_cpu,
-            seq_lens_cpu,
+            common_attn_metadata.seq_lens,
         )
         if not spans:
             return None
@@ -348,7 +346,7 @@ class CPUAttentionMetadataBuilder(AttentionMetadataBuilder[CPUAttentionMetadata]
             )
 
         query_start_loc_cpu = common_attn_metadata.query_start_loc_cpu.tolist()
-        seq_lens_list = seq_lens_cpu.tolist()
+        seq_lens_list = common_attn_metadata.seq_lens.tolist()
         spans_by_req: dict[int, list[MMPrefixQuerySpan]] = {}
         for span in sorted(spans):
             spans_by_req.setdefault(span.req_idx, []).append(span)
